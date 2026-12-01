@@ -12,3 +12,4 @@ black
 flake8
 bandit
 pytest
+uvicorn==0.54.0

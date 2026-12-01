@@ -15,6 +15,10 @@ PROJECT_DIR = Path(__file__).resolve().parent
 # On ne scanne que nos fichiers (sinon venv/ ralentit les analyses).
 CODE_FILES = ["model_pipeline.py", "main.py", "pipeline_prefect.py"]
 
+# Paramètres de l'API FastAPI (Atelier 4)
+API_HOST = "0.0.0.0"  # nosec B104
+API_PORT = "8000"
+
 
 def run_command(cmd):
     """Exécute une commande dans le dossier du projet."""
@@ -145,6 +149,28 @@ def predict_task(model, n_samples=5):
     return predictions
 
 
+@task(name="start_api")
+def start_api():
+    """Étape 04 : lance l'API FastAPI (app.py) avec uvicorn."""
+    logger = get_run_logger()
+    cmd = [
+        sys.executable,
+        "-m",
+        "uvicorn",
+        "app:app",
+        "--reload",
+        "--host",
+        API_HOST,
+        "--port",
+        API_PORT,
+    ]
+    logger.info("API sur http://127.0.0.1:%s/docs (Ctrl+C pour arrêter)", API_PORT)
+    try:
+        subprocess.run(cmd, cwd=PROJECT_DIR, check=False)  # nosec B603
+    except KeyboardInterrupt:
+        logger.info("API arrêtée.")
+
+
 @flow(name="install")
 def install_flow():
     """Installe les dépendances."""
@@ -188,6 +214,12 @@ def predict_flow():
     predict_task(model)
 
 
+@flow(name="api")
+def api_flow():
+    """Lance l'API FastAPI qui expose predict()."""
+    start_api()
+
+
 @flow(name="all")
 def all_flow():
     """Pipeline complet : dépendances, code, données, modèle, évaluation."""
@@ -212,6 +244,7 @@ FLOWS = {
     "entrainement": train_flow,
     "evaluate": evaluate_flow,
     "predict": predict_flow,
+    "api": api_flow,
 }
 
 
