@@ -6,3 +6,7 @@ nohup.out
 mlflow.db
 mlruns/
 *.bak
+mlflow.db
+mlruns/
+*.bak
+mlflow_ui.log
