@@ -1,0 +1,33 @@
+services:
+  mlflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.mlflow
+    image: fatmaboussaada3/fatma_boussaada_4dsi9_mlops_mlflow:latest
+    container_name: mlflow_container
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow_data:/mlflow
+    restart: unless-stopped
+
+  api:
+    image: fatma_boussaada_4dsi9_mlops
+    container_name: api_container
+    ports:
+      - "8000:8000"
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+    depends_on:
+      - mlflow
+    restart: unless-stopped
+
+  ui:
+    image: fatma_boussaada_4dsi9_mlops_ui
+    container_name: ui_container
+    ports:
+      - "8501:8501"
+    restart: unless-stopped
+
+volumes:
+  mlflow_data:
