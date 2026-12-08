@@ -1,4 +1,4 @@
-"""Étape 06 : tâches Docker + flows CD, build et run."""
+"""Étape 06 : tâches Docker + flow CD."""
 
 import subprocess  # nosec B404
 from pathlib import Path
@@ -53,12 +53,21 @@ def docker_run():
     _docker(["docker", "rm", "-f", CONTAINER_NAME], check=False)
     _docker(
         [
-            "docker", "run", "-d",
+            "docker", "run", "-d", "--restart", "unless-stopped",
             "-p", "8000:8000",
             "--name", CONTAINER_NAME,
             IMAGE_NAME,
         ]
     )
+
+
+@flow(name="cd")
+def cd_flow():
+    """CD : build, run, tag et push de l'image Docker."""
+    docker_build()
+    docker_run()
+    docker_tag()
+    docker_push()
 
 
 @flow(name="build")
@@ -73,15 +82,6 @@ def build_flow():
 def run_flow():
     """Lancement du conteneur Docker."""
     docker_run()
-
-
-@flow(name="cd")
-def cd_flow():
-    """CD : build, run, tag et push de l'image Docker."""
-    docker_build()
-    docker_run()
-    docker_tag()
-    docker_push()
 
 
 if __name__ == "__main__":

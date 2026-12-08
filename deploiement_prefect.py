@@ -1,6 +1,6 @@
 """Déploiement des flows Prefect avec planification (Étape 05)."""
-
 from prefect import serve
+from docker_flow import cd_flow
 
 from pipeline_prefect import (
     all_flow,
@@ -37,5 +37,9 @@ if __name__ == "__main__":
         clean_flow.to_deployment(
             name="ml-pipeline-clean",
             tags=["maintenance", "mlops"],
+        ),
+        cd_flow.to_deployment(
+            name="ml-pipeline-cd",
+            tags=["docker", "cd", "mlops"],
         ),
     )
